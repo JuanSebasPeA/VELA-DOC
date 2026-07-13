@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vela Light — Flujo del sistema para revisión legal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --carbon: #0d0c0b;
+    --ink: #2a2724;
+    --muted: #6b655d;
+    --line: #e6e0d5;
+    --line-strong: #d4ccbb;
+    --paper: #f7f2e9;
+    --paper-alt: #fbf7ee;
+    --white: #ffffff;
+    --rose: #bb3b55;
+    --teal: #0b6b6f;
+    --sand: #c2a06e;
+    --sage: #3f6b50;
+    --amber: #b8710b;
+    --danger-bg: #f7e2d8;
+    --ok-bg: #e2eee5;
+    --warn-bg: #f6ecd6;
+    --info-bg: #dceceb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body {
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: "Playfair Display", Georgia, serif;
+    color: var(--carbon);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  h1 { font-weight: 700; font-size: 34px; line-height: 1.15; }
+  h2 { font-weight: 700; font-size: 22px; line-height: 1.2; }
+  h3 { font-weight: 600; font-size: 17px; line-height: 1.25; }
+  p { margin: 0 0 10px; }
+
+  /* Layout ------------------------------------------------------------- */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 460px;
+    min-height: 100vh;
+  }
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: fixed; right: 0; top: 0; height: 100vh; width: min(92vw, 460px); transform: translateX(100%); transition: transform 240ms ease; z-index: 40; }
+    .side.open { transform: translateX(0); }
+    .side-backdrop { display: none; position: fixed; inset: 0; background: rgba(13, 12, 11, 0.35); z-index: 39; }
+    .side-backdrop.open { display: block; }
+  }
+
+  /* Header ------------------------------------------------------------- */
+  .header {
+    padding: 40px 56px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "DM Sans", sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .brand-mark {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--carbon);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--paper); font-family: "Playfair Display", serif; font-weight: 700; font-size: 13px;
+  }
+  .header h1 { max-width: 720px; }
+  .header .lead {
+    max-width: 720px;
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 20px 32px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-row b { color: var(--carbon); font-weight: 600; }
+  .meta-row .meta-item strong { display: block; font-family: "DM Sans"; font-weight: 600; color: var(--carbon); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+  /* Legend + toolbar --------------------------------------------------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+    padding: 20px 56px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .legend-title { font-weight: 600; color: var(--carbon); text-transform: uppercase; letter-spacing: 0.1em; margin-right: 4px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--white);
+    font-weight: 500; font-size: 11px; color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-founder { background: var(--rose); }
+  .dot-sponsor { background: var(--teal); }
+  .dot-admin   { background: var(--sand); }
+  .dot-system  { background: var(--carbon); }
+  .dot-sponsor-founder { background: linear-gradient(90deg, var(--teal) 50%, var(--rose) 50%); }
+  .toolbar .spacer { flex: 1; }
+  .btn {
+    font-family: "DM Sans"; font-weight: 600; font-size: 9px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 10px 16px; border-radius: 8px;
+    border: 1px solid var(--carbon); background: var(--carbon); color: var(--paper);
+    cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: var(--carbon); }
+  .btn:hover { opacity: 0.86; }
+
+  /* Canvas / flow ------------------------------------------------------ */
+  .canvas {
+    padding: 40px 56px 96px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 14px;
+  }
+  .phase-band {
+    width: 100%;
+    max-width: 720px;
+    display: flex; align-items: center; gap: 12px;
+    margin: 22px 0 6px;
+  }
+  .phase-band:first-child { margin-top: 0; }
+  .phase-band .line { flex: 1; height: 1px; background: var(--line-strong); }
+  .phase-band .label {
+    font-family: "DM Sans"; font-weight: 600; font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+  }
+
+  .node {
+    width: 100%;
+    max-width: 720px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 140ms ease;
+    text-align: left;
+    font-family: inherit;
+  }
+  .node:hover { border-color: var(--carbon); }
+  .node.active { border-color: var(--carbon); background: var(--paper-alt); }
+  .node[data-role="founder"] { border-left: 4px solid var(--rose); }
+  .node[data-role="sponsor"] { border-left: 4px solid var(--teal); }
+  .node[data-role="admin"]   { border-left: 4px solid var(--sand); }
+  .node[data-role="system"]  { border-left: 4px solid var(--carbon); }
+  .node[data-role="sponsor-founder"] { border-left: 4px solid var(--teal); border-image: linear-gradient(180deg, var(--teal), var(--rose)) 1; border-left-style: solid; }
+
+  .node .num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--paper); border: 1px solid var(--line-strong);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: "Playfair Display", serif; font-weight: 700; font-size: 18px;
+    color: var(--carbon);
+  }
+  .node .body h3 { font-family: "Playfair Display", serif; font-weight: 600; font-size: 18px; margin-bottom: 4px; }
+  .node .body p  { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .node .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .node .arrow {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    color: var(--muted); border: 1px solid var(--line);
+  }
+  .node.active .arrow { color: var(--carbon); border-color: var(--carbon); background: var(--white); }
+
+  .status-pill {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--info-bg); color: var(--teal);
+  }
+  .status-pill.borrador { background: var(--warn-bg); color: var(--amber); }
+  .status-pill.pendiente { background: var(--danger-bg); color: var(--rose); }
+  .status-pill.ok { background: var(--ok-bg); color: var(--sage); }
+
+  .connector {
+    width: 1px; height: 20px; background: var(--line-strong);
+  }
+  .connector.branch {
+    width: 100%; max-width: 720px; display: flex; justify-content: center;
+    position: relative;
+  }
+  .connector.branch::before, .connector.branch::after {
+    content: ""; position: absolute; top: 50%;
+    width: 30%; height: 1px; background: var(--line-strong);
+  }
+  .connector.branch::before { left: 20%; }
+  .connector.branch::after  { right: 20%; }
+
+  .branch-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    width: 100%; max-width: 720px;
+  }
+  .branch-row .node { max-width: none; }
+
+  /* Side panel --------------------------------------------------------- */
+  .side {
+    background: var(--paper-alt);
+    border-left: 1px solid var(--line);
+    padding: 36px 32px 60px;
+    overflow-y: auto;
+    max-height: 100vh;
+    position: sticky; top: 0;
+  }
+  .side .close {
+    display: none;
+    position: absolute; top: 16px; right: 16px;
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--white);
+    cursor: pointer; font-size: 18px; color: var(--carbon);
+  }
+  @media (max-width: 1100px) {
+    .side .close { display: inline-flex; align-items: center; justify-content: center; }
+    .side { padding-top: 60px; }
+  }
+
+  .side .eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 8px;
+  }
+  .side h2 { font-family: "Playfair Display", serif; font-weight: 700; font-size: 26px; margin-bottom: 8px; }
+  .side .subtitle { color: var(--muted); font-size: 13.5px; margin-bottom: 20px; }
+
+  .side .role-line {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+    padding: 14px 16px; background: var(--white);
+    border: 1px solid var(--line); border-radius: 10px;
+    font-size: 13px;
+  }
+  .side .role-line strong { color: var(--carbon); font-weight: 600; }
+
+  .section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .section:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .section h3 {
+    font-family: "DM Sans"; font-weight: 600;
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--carbon); margin-bottom: 12px;
+  }
+  .section ul { padding-left: 0; margin: 0; list-style: none; }
+  .section li {
+    position: relative; padding: 8px 0 8px 22px;
+    font-size: 13.5px; color: var(--ink);
+    border-bottom: 1px dashed var(--line);
+  }
+  .section li:last-child { border-bottom: none; }
+  .section li::before {
+    content: ""; position: absolute; left: 6px; top: 15px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--carbon);
+  }
+  .section li b { color: var(--carbon); font-weight: 600; }
+
+  .laws li::before { background: var(--teal); }
+  .risks li::before { background: var(--rose); }
+  .data li::before  { background: var(--sand); }
+  .val li::before   { background: var(--sage); }
+
+  .callout {
+    margin-top: 22px;
+    padding: 14px 16px;
+    background: var(--warn-bg);
+    border-left: 3px solid var(--amber);
+    border-radius: 4px;
+    font-size: 13px; color: var(--carbon);
+  }
+  .callout b { font-weight: 600; }
+
+  /* Footer ------------------------------------------------------------- */
+  .footer {
+    padding: 36px 56px 48px;
+    border-top: 1px solid var(--line);
+    background: var(--paper-alt);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .footer h3 { color: var(--carbon); margin-bottom: 10px; }
+  .footer .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px 40px; margin-top: 20px;
+  }
+  .footer p b { color: var(--carbon); font-weight: 600; }
+
+  /* Print -------------------------------------------------------------- */
+  @media print {
+    body { background: white; }
+    .toolbar, .side .close, .btn { display: none !important; }
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; max-height: none; page-break-before: always; }
+    .header, .canvas, .footer, .side { padding: 20px !important; }
+    .node { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Main column -->
+  <main>
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">V</span>
+        <span>Vela · Documento interno para revisión jurídica</span>
+      </div>
+      <h1>Flujo del sistema Vela Light — Preventa con recompensa</h1>
+      <p class="lead">
+        Este documento describe, de forma no técnica, el recorrido completo de un usuario dentro
+        de la plataforma <b>Vela Light</b> desde su registro hasta la entrega de la recompensa.
+        Su propósito es que el equipo legal pueda identificar, en cada paso, las
+        <b>validaciones, consentimientos y obligaciones normativas</b> requeridos para
+        el lanzamiento de esta primera etapa (MVP) en Colombia.
+      </p>
+      <div class="meta-row">
+        <div class="meta-item"><strong>Modelo</strong>Crowdfunding por preventa con recompensa (no financiero)</div>
+        <div class="meta-item"><strong>País de operación (MVP)</strong>Colombia</div>
+        <div class="meta-item"><strong>Marco legal base</strong>Ley 1480/2011 · Ley 1581/2012</div>
+        <div class="meta-item"><strong>Fecha del documento</strong>Julio 2026 · versión 1.0</div>
+        <div class="meta-item"><strong>Estado</strong>Borrador para revisión legal</div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="legend">
+        <span class="legend-title">Roles</span>
+        <span class="chip"><span class="dot dot-sponsor"></span>Patrocinador</span>
+        <span class="chip"><span class="dot dot-founder"></span>Emprendedor</span>
+        <span class="chip"><span class="dot dot-admin"></span>Administrador Vela</span>
+        <span class="chip"><span class="dot dot-system"></span>Sistema / automatismo</span>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="btn-marco" type="button">Ver marco legal general</button>
+      <button class="btn" type="button" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+
+    <section class="canvas" id="canvas">
+      <!-- Nodes injected here by JS -->
+    </section>
+
+    <footer class="footer">
+      <h3>Cómo leer este documento</h3>
+      <p>
+        Cada <b>paso numerado</b> del flujo representa una acción concreta dentro del sistema
+        (por ejemplo, "el usuario se registra" o "el sistema cobra el aporte"). Al hacer clic
+        sobre cualquier paso, el panel derecho muestra:
+      </p>
+      <div class="grid">
+        <div>
+          <p><b>Actor.</b> Quién ejecuta la acción (patrocinador, emprendedor, admin Vela o el propio sistema).</p>
+        </div>
+        <div>
+          <p><b>Datos capturados.</b> Qué información personal o de la operación se recoge y almacena.</p>
+        </div>
+        <div>
+          <p><b>Validaciones del sistema.</b> Qué reglas automáticas se aplican del lado del servidor antes de aceptar la acción.</p>
+        </div>
+        <div>
+          <p><b>Normas aplicables.</b> Leyes o decretos colombianos que consideramos relevantes para ese paso.</p>
+        </div>
+        <div>
+          <p><b>Riesgos legales identificados.</b> Puntos donde solicitamos revisión y opinión jurídica antes de lanzar.</p>
+        </div>
+        <div>
+          <p><b>Estado en el MVP.</b> Si el paso está implementado técnicamente, si es borrador pendiente de validación, o si aún no existe.</p>
+        </div>
+      </div>
+      <p style="margin-top: 24px; font-size: 11.5px;">
+        Vela · Documento generado a partir del código en la rama <code>vela-light</code>
+        (repositorio interno, commit <code>2f814ba</code>). Los términos, montos y plazos aquí
+        descritos reflejan la implementación actual y podrán ajustarse según las recomendaciones
+        del equipo legal antes del lanzamiento.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Side panel -->
+  <aside class="side" id="side">
+    <button class="close" id="close-side" type="button" aria-label="Cerrar">×</button>
+    <div id="side-content"></div>
+  </aside>
+  <div class="side-backdrop" id="backdrop"></div>
+</div>
+
+<script>
+/* ============================================================
+   DATOS DEL FLUJO
+   Cada nodo tiene:
+     id, phase, num, title, role, summary,
+     actor, data[], validations[], laws[], risks[], status
+   ============================================================ */
+const marco = {
+  eyebrow: "Contexto normativo",
+  title: "Marco legal general de Vela Light",
+  subtitle: "Aplica de forma transversal a todos los pasos del flujo.",
+  role: "Documento base sobre el que deben apoyarse las validaciones específicas de cada paso.",
+  sections: [
+    {
+      title: "Naturaleza jurídica de la operación",
+      icon: "laws",
+      items: [
+        "Vela Light NO opera como plataforma de financiación colaborativa financiera (equity/deuda). Por diseño queda <b>fuera del alcance del Decreto 1357 de 2018</b> y de la vigilancia de la Superintendencia Financiera de Colombia.",
+        "El aporte del usuario se estructura como <b>preventa comercial de un bien o servicio con recompensa</b> (perk), regida por el derecho del consumo.",
+        "No hay entrega de participación accionaria, deuda convertible ni instrumento financiero de ningún tipo. Esto se declara expresamente al patrocinador antes del pago."
+      ]
+    },
+    {
+      title: "Normativa colombiana aplicable",
+      icon: "laws",
+      items: [
+        "<b>Ley 1480 de 2011</b> — Estatuto del Consumidor: obligaciones de información, garantía, reversión de compra, publicidad, cláusulas abusivas.",
+        "<b>Ley 1581 de 2012</b> y <b>Decreto 1377 de 2013</b> — Régimen general de protección de datos personales (habeas data).",
+        "<b>Ley 527 de 1999</b> — Validez del comercio electrónico y de los mensajes de datos.",
+        "<b>Decreto 358 de 2020</b> — Factura electrónica de venta (obligación del emprendedor tras cumplir la meta).",
+        "<b>Código Civil y Código de Comercio</b> — Formación del consentimiento, obligaciones contractuales de las partes."
+      ]
+    },
+    {
+      title: "Puntos abiertos que solicitamos validar",
+      icon: "risks",
+      items: [
+        "Confirmar que los <b>montos y volúmenes proyectados</b> del MVP no configuran captación masiva y habitual de dineros del público (art. 6º Decreto 1981/1988).",
+        "Revisar la <b>calidad de comerciante</b> del emprendedor frente al patrocinador y las obligaciones de facturación electrónica derivadas.",
+        "Validar el <b>modelo de retención de fondos en escrow</b> a través de Stripe: si constituye pasivo financiero de Vela o si el dinero se considera nunca ingresado al patrimonio de la plataforma.",
+        "Aprobar el <b>texto final de términos de preventa</b> disponible en <code>/legal/terminos-preventa</code> (10 secciones ya redactadas como borrador).",
+        "Definir el <b>tratamiento tributario</b> de la comisión de éxito del 8% y la obligación de facturarla al emprendedor.",
+        "Confirmar los <b>plazos de retención y anonimización</b> de datos personales tras solicitud de supresión (hoy propuesto: bloqueo inmediato + 5 años en régimen anonimizado)."
+      ]
+    },
+    {
+      title: "Reglas duras del MVP",
+      icon: "data",
+      items: [
+        "Máximo <b>USD 1.000 por aporte único</b>.",
+        "Máximo <b>USD 1.000 acumulado por patrocinador en una misma campaña</b>.",
+        "Máximo <b>USD 10.000 agregado anual por patrocinador</b> en toda la plataforma.",
+        "Comisión Vela: <b>8% al éxito</b>, cobrada únicamente si la campaña alcanza la meta.",
+        "Sin comisión de listado (<b>listing fee = 0</b>).",
+        "Duración de captación (fase D1): <b>30 / 60 / 90 días</b> a elección del emprendedor.",
+        "Ventana de confirmación de recibo (fase D3): <b>72 horas</b> desde la notificación de entrega.",
+        "Plazo máximo de reembolso automático en caso de meta no alcanzada: <b>10 días hábiles</b>."
+      ]
+    }
+  ]
+};
+
+const nodes = [
+  /* ---------- FASE 0 · Acceso ---------- */
+  {
+    id: 1, phase: "Acceso a la plataforma", num: "1",
+    title: "Registro del usuario",
+    role: "sponsor-founder",
+    actorLabel: "Patrocinador o Emprendedor",
+    summary: "Crea su cuenta indicando el rol con el que participará en la plataforma.",
+    data: [
+      "Correo electrónico",
+      "Contraseña (mínimo 10 caracteres, con letra y dígito o símbolo)",
+      "Nombre completo",
+      "País de residencia",
+      "Rol elegido: <b>patrocinador</b> o <b>emprendedor</b>"
+    ],
+    validations: [
+      "Correo único y con formato válido.",
+      "Verificación de fortaleza de contraseña.",
+      "Rol restringido a los valores permitidos (no se ofrece rol de admin).",
+      "Registro de fecha, hora e IP del usuario (trazabilidad)."
+    ],
+    laws: [
+      "Ley 1581/2012 — Aviso de tratamiento de datos antes de crear la cuenta.",
+      "Ley 527/1999 — Consentimiento manifestado por medios electrónicos."
+    ],
+    risks: [
+      "Confirmar el <b>texto del aviso de privacidad</b> que se muestra en el formulario.",
+      "Validar si en el MVP debe recogerse <b>documento de identidad</b> desde el registro o puede diferirse a la fase de KYC."
+    ],
+    status: "implementado"
+  },
+  {
+    id: 2, phase: "Acceso a la plataforma", num: "2",
+    title: "Verificación del correo electrónico",
+    role: "system",
+    actorLabel: "Sistema (automático)",
+    summary: "Se envía un enlace de verificación al correo. Sin verificar, la cuenta no puede operar.",
+    data: [
+      "Token de verificación asociado al correo",
+      "Fecha de envío y de confirmación"
+    ],
+    validations: [
+      "Token de un solo uso, con caducidad.",
+      "Bloqueo de acciones sensibles (crear campaña, aportar) mientras el correo no esté verificado."
+    ],
+    laws: [
+      "Ley 527/1999 — Validez del mensaje de datos como medio de identificación."
+    ],
+    risks: [
+      "Revisar si el correo cumple con requisitos mínimos de <b>comunicaciones comerciales</b> (identificación del remitente, opción de baja)."
+    ],
+    status: "implementado"
+  },
+  {
+    id: 3, phase: "Acceso a la plataforma", num: "3",
+    title: "Verificación de identidad — Nivel 1 (KYC L1)",
+    role: "sponsor-founder",
+    actorLabel: "Patrocinador o Emprendedor",
+    summary: "Verificación básica de identidad: correo confirmado y teléfono validado por SMS.",
+    data: [
+      "Número de teléfono móvil",
+      "Código de verificación SMS",
+      "Fecha y resultado de la verificación (aprobado / rechazado)"
+    ],
+    validations: [
+      "Teléfono único por usuario.",
+      "Reintento limitado y con enfriamiento para prevenir abuso.",
+      "El sistema exige KYC L1 antes de permitir aportar a cualquier campaña."
+    ],
+    laws: [
+      "Ley 1581/2012 — Tratamiento de dato personal (teléfono)."
+    ],
+    risks: [
+      "Confirmar si el <b>consentimiento SMS</b> requiere un texto específico bajo la SIC.",
+      "Validar si el nivel L1 (sin documento oficial) es suficiente para operar bajo el modelo de preventa."
+    ],
+    status: "implementado"
+  },
+  {
+    id: 4, phase: "Acceso a la plataforma", num: "4",
+    title: "Verificación de identidad — Nivel 2 (KYC L2)",
+    role: "sponsor-founder",
+    actorLabel: "Patrocinador (si campaña ≥ USD 10.000) · Emprendedor (siempre)",
+    summary: "Carga de documento oficial (cédula) más selfie con validación de rostro por proveedor externo.",
+    data: [
+      "Imágenes del documento de identidad (anverso y reverso)",
+      "Selfie con prueba de vida",
+      "Datos extraídos del documento (nombre, número, fecha de expedición)",
+      "Resultado del proveedor de KYC y nivel de confianza"
+    ],
+    validations: [
+      "Coincidencia entre selfie y foto del documento.",
+      "Documento no vencido y emitido por autoridad reconocida.",
+      "Emprendedor: KYC L2 obligatorio para poder crear una campaña.",
+      "Patrocinador: KYC L2 obligatorio cuando la campaña objetivo supera USD 10.000."
+    ],
+    laws: [
+      "Ley 1581/2012 — Los documentos son datos sensibles: consentimiento reforzado y finalidad específica.",
+      "Circulares SIC sobre uso de datos biométricos."
+    ],
+    risks: [
+      "Confirmar el <b>tiempo máximo de conservación</b> de imágenes del documento y selfie.",
+      "Definir la <b>base de legitimación</b> (consentimiento explícito y finalidad KYC).",
+      "Validar el contrato con el proveedor KYC (transferencia internacional si aplica)."
+    ],
+    status: "implementado"
+  },
+
+  /* ---------- FASE 1 · Creación de la campaña ---------- */
+  {
+    id: 5, phase: "Creación de la campaña (Emprendedor)", num: "5",
+    title: "El emprendedor crea la campaña de preventa",
+    role: "founder",
+    actorLabel: "Emprendedor",
+    summary: "Define el producto o servicio, la meta económica, el plazo de captación y las recompensas ofrecidas.",
+    data: [
+      "Nombre y descripción del proyecto",
+      "Sector o categoría",
+      "Meta económica (target) y monto mínimo aceptable",
+      "Duración de la fase de captación (30, 60 o 90 días)",
+      "Entre 1 y 10 <b>recompensas (reward tiers)</b> con: monto, título, descripción, plazo estimado de entrega, disponibilidad (cupos limitados o no) y si requiere envío físico",
+      "Documento comercial de soporte (prospecto)"
+    ],
+    validations: [
+      "Emprendedor con KYC L2 aprobado.",
+      "Máximo 3 campañas activas del mismo emprendedor en paralelo.",
+      "Sin disputas activas asociadas al emprendedor.",
+      "Cada recompensa individual debe estar entre USD 10 y USD 1.000.",
+      "Ninguna recompensa puede exceder la meta total de la campaña.",
+      "Sin cargo por publicación (listing fee = 0)."
+    ],
+    laws: [
+      "Ley 1480/2011 — Deber de información veraz, suficiente, oportuna, verificable, comprensible y sin publicidad engañosa.",
+      "Ley 1480/2011 — Régimen de garantía sobre la recompensa ofrecida.",
+      "Estatuto del Consumidor — Cláusulas abusivas prohibidas en la descripción de la oferta."
+    ],
+    risks: [
+      "Definir <b>categorías prohibidas</b> (armas, apuestas, servicios financieros, etc.) que Vela debe rechazar por política.",
+      "Validar si los <b>plazos estimados de entrega</b> declarados por el emprendedor comprometen a Vela solidariamente.",
+      "Revisar el <b>lenguaje de las recompensas</b> para que no pueda interpretarse como instrumento financiero."
+    ],
+    status: "implementado"
+  },
+  {
+    id: 6, phase: "Creación de la campaña (Emprendedor)", num: "6",
+    title: "Moderación previa por el administrador de Vela",
+    role: "admin",
+    actorLabel: "Administrador Vela",
+    summary: "La campaña queda en estado <em>en revisión</em>. Un administrador la aprueba, la rechaza o solicita ajustes antes de publicarla.",
+    data: [
+      "Decisión del administrador (aprobar / rechazar / solicitar cambios)",
+      "Comentarios internos sobre la revisión",
+      "Fecha y responsable de la decisión (auditoría)"
+    ],
+    validations: [
+      "SLA interno de revisión: 48 horas hábiles.",
+      "Verificación de completitud del prospecto y coherencia de las recompensas.",
+      "Rechazo automático si se detectan señales de fraude conocidas."
+    ],
+    laws: [
+      "Ley 1480/2011 — Vela como plataforma tiene deber de <b>debida diligencia</b> sobre los productos que promueve.",
+      "SIC — Estándares sobre publicidad en comercio electrónico."
+    ],
+    risks: [
+      "Formalizar el <b>alcance de la moderación</b> y su desligamiento explícito de responsabilidad sobre la calidad del bien.",
+      "Definir <b>criterios objetivos y publicados</b> para el rechazo de campañas, evitando discrecionalidad."
+    ],
+    status: "implementado"
+  },
+  {
+    id: 7, phase: "Creación de la campaña (Emprendedor)", num: "7",
+    title: "Campaña publicada y visible al público",
+    role: "system",
+    actorLabel: "Sistema",
+    summary: "La campaña queda activa en el listado público y comienza el cronómetro de la fase D1 (captación).",
+    data: [
+      "Estado 'activa' con fecha de inicio y fecha de cierre calculadas",
+      "Contador de monto captado y de patrocinadores",
+      "Contador de cupos por recompensa"
+    ],
+    validations: [
+      "Solo campañas aprobadas son visibles.",
+      "Al vencer la fecha de cierre, el sistema evalúa automáticamente éxito o fracaso."
+    ],
+    laws: [
+      "Ley 1480/2011 — Toda la información publicada debe mantenerse vigente y consistente con lo aprobado."
+    ],
+    risks: [
+      "Confirmar la obligación de <b>archivo histórico</b> de las versiones publicadas de cada campaña."
+    ],
+    status: "implementado"
+  },
+
+  /* ---------- FASE 2 · Aporte ---------- */
+  {
+    id: 8, phase: "Aporte del patrocinador", num: "8",
+    title: "El patrocinador selecciona una recompensa y confirma el aporte",
+    role: "sponsor",
+    actorLabel: "Patrocinador",
+    summary: "Elige la recompensa deseada. Antes de pagar, acepta los términos de preventa y confirma que entiende que NO se trata de una inversión.",
+    data: [
+      "Recompensa seleccionada y su monto",
+      "Dirección de envío (si la recompensa la requiere)",
+      "Aceptación expresa de: términos de preventa, política de privacidad y aviso 'esto no es una inversión'",
+      "Fecha, hora e IP de la aceptación"
+    ],
+    validations: [
+      "Aporte único ≤ <b>USD 1.000</b>.",
+      "Acumulado del patrocinador en esa campaña ≤ <b>USD 1.000</b>.",
+      "Acumulado anual del patrocinador en toda la plataforma ≤ <b>USD 10.000</b>.",
+      "KYC L1 activo (L2 si la campaña ≥ USD 10.000).",
+      "Recompensa disponible (cupos no agotados) y monto coincidente.",
+      "Dirección de envío obligatoria si la recompensa lo exige.",
+      "Todos los límites se aplican del <b>lado del servidor</b>, no confían en el navegador."
+    ],
+    laws: [
+      "Ley 1480/2011 — Información clara sobre precio total, características, condiciones de entrega y derecho de retracto (5 días hábiles).",
+      "Ley 1581/2012 — Consentimiento informado sobre el uso de dirección y datos de contacto.",
+      "Ley 527/1999 — Validez de la aceptación electrónica."
+    ],
+    risks: [
+      "Confirmar la <b>redacción de la casilla de aceptación</b> y su registro probatorio.",
+      "Definir el <b>ejercicio del derecho de retracto</b> (5 días) frente a recompensas digitales o personalizadas."
+    ],
+    status: "borrador"
+  },
+  {
+    id: 9, phase: "Aporte del patrocinador", num: "9",
+    title: "Cobro y retención en escrow del pago",
+    role: "system",
+    actorLabel: "Sistema (pasarela Stripe)",
+    summary: "El sistema cobra la tarjeta del patrocinador. El dinero queda <b>retenido en escrow</b> y no ingresa al emprendedor ni a Vela hasta que la campaña sea exitosa y la recompensa se entregue.",
+    data: [
+      "Referencia de transacción de Stripe",
+      "Monto, moneda, comisión de pasarela",
+      "Estado interno del aporte: 'en escrow'",
+      "Snapshot de la recompensa (para dejar constancia de lo comprometido)"
+    ],
+    validations: [
+      "Reserva atómica del cupo antes del cobro: si el cupo se agotó, no se cobra.",
+      "Si el cobro falla, la reserva se libera automáticamente (rollback).",
+      "Idempotencia: un mismo intento no puede generar dos cargos."
+    ],
+    laws: [
+      "Ley 1480/2011 — Derecho de reversión del pago cuando aplique.",
+      "Estatuto Financiero — Confirmar que la operación <b>no configura captación</b> por parte de Vela."
+    ],
+    risks: [
+      "Validar el <b>modelo Stripe Connect</b> y determinar si el dinero es un pasivo de Vela o si se considera nunca ingresado a su patrimonio.",
+      "Confirmar el tratamiento contable y tributario de los fondos en escrow.",
+      "Revisar la exposición a <b>chargebacks</b> del titular de la tarjeta."
+    ],
+    status: "implementado"
+  },
+
+  /* ---------- FASE 3 · Cierre D1 (branch) ---------- */
+  {
+    id: 10, phase: "Cierre de la fase de captación (D1)", num: "10",
+    title: "El sistema evalúa la campaña al vencer el plazo",
+    role: "system",
+    actorLabel: "Sistema (automático)",
+    summary: "Al llegar la fecha de cierre, el sistema compara lo captado contra la meta mínima y decide entre <b>éxito</b> o <b>fracaso</b>. Cada rama activa un procedimiento distinto.",
+    data: [
+      "Fecha efectiva de cierre",
+      "Monto captado total, número de aportes",
+      "Resultado: 'meta alcanzada' o 'meta no alcanzada'"
+    ],
+    validations: [
+      "El cierre se ejecuta automáticamente (tarea programada), no depende de acción manual.",
+      "Se congelan nuevos aportes desde el instante de cierre."
+    ],
+    laws: [
+      "Ley 1480/2011 — Cumplimiento de las condiciones ofertadas.",
+      "Código Civil — Formación y perfeccionamiento del contrato de compraventa condicional."
+    ],
+    risks: [
+      "Formalizar que la <b>meta no alcanzada</b> es una <b>condición resolutoria</b> pactada, para justificar el reembolso automático sin necesidad de nueva aceptación del emprendedor."
+    ],
+    status: "implementado"
+  },
+  {
+    id: "10a", phase: "Cierre de la fase de captación (D1)", num: "10a",
+    title: "Rama ÉXITO — Meta alcanzada",
+    role: "system",
+    actorLabel: "Sistema",
+    summary: "La campaña pasa al estado <em>pendiente de cumplimiento</em>. El dinero continúa retenido en escrow. Comienza la fase D2 (ejecución y entrega).",
+    data: [
+      "Nuevo estado de la campaña: 'pendiente de cumplimiento'",
+      "Cálculo preliminar de la comisión Vela (8% del captado)",
+      "Notificación a patrocinadores y al emprendedor"
+    ],
+    validations: [
+      "El dinero <b>no se libera todavía</b> al emprendedor: se libera únicamente tras la confirmación de recibo en D3.",
+      "La comisión del 8% se calcula sobre el monto captado, no sobre la meta."
+    ],
+    laws: [
+      "Ley 1480/2011 — Cumplimiento de los tiempos y condiciones ofrecidos.",
+      "Decreto 358/2020 — El emprendedor deberá emitir <b>factura electrónica</b> por la venta de la recompensa."
+    ],
+    risks: [
+      "Confirmar quién <b>factura al patrocinador</b> (emprendedor directamente) y quién <b>factura al emprendedor</b> por la comisión Vela.",
+      "Validar la <b>base gravable</b> del IVA en el modelo (si aplica)."
+    ],
+    status: "implementado"
+  },
+  {
+    id: "10b", phase: "Cierre de la fase de captación (D1)", num: "10b",
+    title: "Rama FRACASO — Meta no alcanzada",
+    role: "system",
+    actorLabel: "Sistema",
+    summary: "La campaña pasa al estado <em>fallida</em>. El sistema devuelve automáticamente el 100% del dinero a los patrocinadores, sin comisión ni descuento.",
+    data: [
+      "Estado 'fallida'",
+      "Registro por cada aporte con referencia de reembolso y estado 'reembolsado'",
+      "Fecha efectiva del reembolso"
+    ],
+    validations: [
+      "Reembolso total (100%) al mismo medio de pago original.",
+      "Plazo máximo comprometido: <b>10 días hábiles</b>.",
+      "Idempotencia: si el reembolso se reintenta, no se duplica."
+    ],
+    laws: [
+      "Ley 1480/2011, art. 51 — Reversión del pago cuando no se entrega el bien.",
+      "Estatuto del Consumidor — Comunicación clara y oportuna del fracaso al patrocinador."
+    ],
+    risks: [
+      "Confirmar si el plazo de <b>10 días hábiles</b> es aceptable frente al Estatuto del Consumidor o debe reducirse.",
+      "Definir el <b>tratamiento del reembolso en moneda</b> distinta a la original (diferencial cambiario)."
+    ],
+    status: "implementado"
+  },
+
+  /* ---------- FASE 4 · Ejecución D2 ---------- */
+  {
+    id: 11, phase: "Ejecución y entrega (D2)", num: "11",
+    title: "El emprendedor ejecuta y entrega las recompensas",
+    role: "founder",
+    actorLabel: "Emprendedor",
+    summary: "Dentro del plazo declarado en la campaña, el emprendedor produce/despacha la recompensa y sube la evidencia de entrega al sistema.",
+    data: [
+      "Evidencia de entrega (guías de despacho, códigos de seguimiento, comprobantes digitales)",
+      "Fecha efectiva de despacho o de entrega",
+      "Estado de cada aporte: 'entregado'"
+    ],
+    validations: [
+      "El sistema notifica automáticamente a cada patrocinador cuando su recompensa se marca como entregada.",
+      "Se abre la ventana D3 de 72 horas por patrocinador."
+    ],
+    laws: [
+      "Ley 1480/2011 — Garantía legal mínima sobre el bien o servicio entregado.",
+      "Decreto 358/2020 — Emisión de la factura electrónica correspondiente a cada patrocinador."
+    ],
+    risks: [
+      "Definir la <b>responsabilidad de Vela</b> si el emprendedor no entrega en el plazo ofrecido (facilitador vs. corresponsable).",
+      "Establecer el <b>contenido mínimo de la evidencia</b> aceptado por Vela para dar por cumplida la entrega."
+    ],
+    status: "implementado"
+  },
+
+  /* ---------- FASE 5 · Confirmación D3 ---------- */
+  {
+    id: 12, phase: "Confirmación de recibo (D3)", num: "12",
+    title: "Ventana de confirmación del patrocinador — 72 horas",
+    role: "sponsor",
+    actorLabel: "Patrocinador",
+    summary: "Tras la notificación de entrega, el patrocinador tiene 72 horas para <b>confirmar</b> el recibo, <b>objetar</b> por no entrega o defecto, o dejar pasar el plazo.",
+    data: [
+      "Acción del patrocinador: confirmar / objetar / silencio",
+      "Motivo declarado en caso de objeción",
+      "Marca de tiempo de la decisión"
+    ],
+    validations: [
+      "Ventana estricta de 72 horas desde la notificación.",
+      "Silencio se interpreta como aceptación tácita (regla declarada en los términos).",
+      "La confirmación es irreversible una vez emitida."
+    ],
+    laws: [
+      "Ley 1480/2011 — Régimen de garantía y deber de conformidad.",
+      "Código Civil — Aceptación tácita como forma válida de consentimiento cuando así se pactó."
+    ],
+    risks: [
+      "Confirmar la validez jurídica del <b>silencio como aceptación</b> en el modelo colombiano de consumo.",
+      "Definir si 72 h es un plazo <b>razonable</b> o si el Estatuto del Consumidor exige un mínimo mayor."
+    ],
+    status: "borrador"
+  },
+  {
+    id: "12a", phase: "Confirmación de recibo (D3)", num: "12a",
+    title: "Rama CONFIRMADO — Liberación del pago al emprendedor",
+    role: "system",
+    actorLabel: "Sistema",
+    summary: "Con la confirmación (expresa o tácita), el sistema libera el pago al emprendedor descontando la comisión Vela del 8%.",
+    data: [
+      "Registro del disbursement al emprendedor",
+      "Cálculo y registro de la comisión Vela (8%)",
+      "Nuevo estado del aporte: 'confirmado' / 'liberado'"
+    ],
+    validations: [
+      "Solo aportes confirmados o con silencio vencido son liberables.",
+      "Emprendedor debe tener KYC L2 vigente para recibir fondos."
+    ],
+    laws: [
+      "Decreto 358/2020 — Vela deberá facturar la comisión al emprendedor.",
+      "Estatuto Tributario — Retenciones que Vela pueda estar obligada a practicar."
+    ],
+    risks: [
+      "Validar <b>obligaciones de retención en la fuente</b> sobre la comisión y sobre el desembolso al emprendedor.",
+      "Definir el mecanismo de <b>reporte a autoridades</b> si aplica."
+    ],
+    status: "implementado"
+  },
+  {
+    id: "12b", phase: "Confirmación de recibo (D3)", num: "12b",
+    title: "Rama OBJETADO — Apertura de disputa",
+    role: "sponsor",
+    actorLabel: "Patrocinador (con arbitraje de Administrador Vela)",
+    summary: "El patrocinador declara que no recibió la recompensa o que no cumple. Se abre una disputa: el pago queda congelado hasta que Vela arbitre.",
+    data: [
+      "Motivo detallado de la objeción y pruebas adjuntas",
+      "Réplicas del emprendedor (hasta 3 por disputa)",
+      "Decisión final del administrador y su fundamentación"
+    ],
+    validations: [
+      "Máximo 3 réplicas por patrocinador.",
+      "Los fondos permanecen retenidos hasta que se emita decisión final.",
+      "La decisión del administrador determina reembolso al patrocinador o liberación al emprendedor."
+    ],
+    laws: [
+      "Ley 1480/2011 — Régimen de responsabilidad del productor/proveedor y derechos del consumidor.",
+      "Decreto 1499/2014 — Procedimientos de protección al consumidor en comercio electrónico."
+    ],
+    risks: [
+      "Definir formalmente el <b>alcance del arbitraje de Vela</b>: mediación privada, no sustituye a la SIC.",
+      "Informar claramente al patrocinador su <b>derecho de acudir a la SIC</b> con independencia del resultado interno.",
+      "Fijar <b>plazos máximos</b> para la decisión arbitral de Vela."
+    ],
+    status: "borrador"
+  },
+
+  /* ---------- Transversal ---------- */
+  {
+    id: 13, phase: "Derechos de datos personales (transversal)", num: "13",
+    title: "Ejercicio de derechos de habeas data por el titular",
+    role: "sponsor-founder",
+    actorLabel: "Cualquier usuario",
+    summary: "En cualquier momento, el usuario puede solicitar copia de sus datos o su eliminación desde la sección <em>Perfil</em>. Vela procesa la solicitud dentro de los plazos legales.",
+    data: [
+      "Solicitud (exportación o supresión) con marca de tiempo",
+      "Descarga en formato JSON con los datos personales, KYC, campañas, aportes y notificaciones",
+      "Ticket interno de supresión con estado 'en revisión'"
+    ],
+    validations: [
+      "La supresión no procede si el usuario tiene aportes activos en escrow (bloqueo temporal declarado).",
+      "SLA propuesto: 15 días hábiles para atender la supresión.",
+      "Retención propuesta: 5 años en régimen anonimizado tras la supresión, para efectos probatorios y contables."
+    ],
+    laws: [
+      "Ley 1581/2012 y Decreto 1377/2013 — Derechos del titular: acceso, actualización, rectificación, supresión, revocatoria del consentimiento.",
+      "Circulares SIC sobre respuesta a peticiones de titulares."
+    ],
+    risks: [
+      "Validar el <b>plazo propuesto</b> (15 días hábiles) frente a los términos que exige la SIC.",
+      "Confirmar que el <b>régimen anonimizado</b> a 5 años cumple con las finalidades de conservación (contable, tributaria, probatoria) y no vulnera el derecho de supresión.",
+      "Revisar el <b>procedimiento de bloqueo</b> mientras existan aportes activos en escrow."
+    ],
+    status: "implementado"
+  }
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const canvas = document.getElementById("canvas");
+const sideContent = document.getElementById("side-content");
+const side = document.getElementById("side");
+const backdrop = document.getElementById("backdrop");
+
+const roleLabels = {
+  founder: "Emprendedor",
+  sponsor: "Patrocinador",
+  admin: "Administrador Vela",
+  system: "Sistema (automatismo)",
+  "sponsor-founder": "Patrocinador y/o Emprendedor"
+};
+const statusLabels = {
+  implementado: { text: "Implementado en MVP", cls: "ok" },
+  borrador: { text: "Borrador — requiere validación legal", cls: "borrador" },
+  pendiente: { text: "Pendiente de implementar", cls: "pendiente" }
+};
+
+let currentPhase = null;
+nodes.forEach((n, idx) => {
+  // Phase band
+  if (n.phase !== currentPhase) {
+    currentPhase = n.phase;
+    const band = document.createElement("div");
+    band.className = "phase-band";
+    band.innerHTML = `<span class="line"></span><span class="label">${n.phase}</span><span class="line"></span>`;
+    canvas.appendChild(band);
+  }
+
+  // Branch rendering: nodes 10a + 10b share a row, 12a + 12b share a row
+  if (n.id === "10a" || n.id === "12a") {
+    const conn = document.createElement("div"); conn.className = "connector"; canvas.appendChild(conn);
+    const row = document.createElement("div"); row.className = "branch-row";
+    row.appendChild(renderNode(n));
+    // Pair with next node (10b or 12b)
+    const nextIdx = idx + 1;
+    if (nodes[nextIdx] && (nodes[nextIdx].id === "10b" || nodes[nextIdx].id === "12b")) {
+      row.appendChild(renderNode(nodes[nextIdx]));
+      nodes[nextIdx]._rendered = true;
+    }
+    canvas.appendChild(row);
+    return;
+  }
+  if (n._rendered) return;
+
+  if (idx > 0) {
+    const conn = document.createElement("div"); conn.className = "connector"; canvas.appendChild(conn);
+  }
+  canvas.appendChild(renderNode(n));
+});
+
+function renderNode(n) {
+  const btn = document.createElement("button");
+  btn.className = "node";
+  btn.type = "button";
+  btn.setAttribute("data-role", n.role);
+  btn.setAttribute("data-id", n.id);
+  const status = statusLabels[n.status] || { text: "", cls: "" };
+  btn.innerHTML = `
+    <span class="num">${n.num}</span>
+    <span class="body">
+      <h3>${n.title}</h3>
+      <p>${n.summary}</p>
+    </span>
+    <span class="meta">
+      <span class="status-pill ${status.cls}">${status.text}</span>
+      <span class="arrow">→</span>
+    </span>
+  `;
+  btn.addEventListener("click", () => selectNode(n.id));
+  return btn;
+}
+
+function selectNode(id) {
+  document.querySelectorAll(".node").forEach(el => el.classList.toggle("active", el.getAttribute("data-id") === String(id)));
+  const n = nodes.find(x => String(x.id) === String(id));
+  if (!n) return;
+  const status = statusLabels[n.status] || { text: "", cls: "" };
+  sideContent.innerHTML = `
+    <div class="eyebrow">Paso ${n.num} · ${n.phase}</div>
+    <h2>${n.title}</h2>
+    <p class="subtitle">${n.summary}</p>
+    <div class="role-line">
+      <span class="chip"><span class="dot dot-${n.role.replace('sponsor-founder','sponsor-founder')}"></span>${roleLabels[n.role]}</span>
+      <span><strong>Actor concreto:</strong> ${n.actorLabel}</span>
+    </div>
+
+    <div class="section">
+      <h3>Datos capturados</h3>
+      <ul class="data">${n.data.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>Validaciones del sistema</h3>
+      <ul class="val">${n.validations.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>Normas aplicables (a validar por legal)</h3>
+      <ul class="laws">${n.laws.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="section">
+      <h3>Riesgos y puntos abiertos</h3>
+      <ul class="risks">${n.risks.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+
+    <div class="callout">
+      <b>Estado del paso en el MVP:</b> ${status.text}.
+    </div>
+  `;
+  openSide();
+}
+
+function selectMarco() {
+  document.querySelectorAll(".node").forEach(el => el.classList.remove("active"));
+  const m = marco;
+  sideContent.innerHTML = `
+    <div class="eyebrow">${m.eyebrow}</div>
+    <h2>${m.title}</h2>
+    <p class="subtitle">${m.subtitle}</p>
+    <div class="role-line"><span>${m.role}</span></div>
+    ${m.sections.map(s => `
+      <div class="section">
+        <h3>${s.title}</h3>
+        <ul class="${s.icon}">${s.items.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>
+    `).join("")}
+  `;
+  openSide();
+}
+
+function openSide() {
+  side.classList.add("open");
+  backdrop.classList.add("open");
+  side.scrollTop = 0;
+}
+function closeSide() {
+  side.classList.remove("open");
+  backdrop.classList.remove("open");
+}
+
+document.getElementById("btn-marco").addEventListener("click", selectMarco);
+document.getElementById("close-side").addEventListener("click", closeSide);
+backdrop.addEventListener("click", closeSide);
+
+// Cargar el marco legal por defecto en desktop
+if (window.matchMedia("(min-width: 1101px)").matches) {
+  selectMarco();
+}
+</script>
+</body>
+</html>

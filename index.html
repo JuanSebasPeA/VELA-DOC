@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vela Light — Documentación del sistema</title>
+<meta name="description" content="Documentación funcional de Vela Light para revisión legal. Preventa con recompensa. Colombia · MVP." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper:      #f7f2e9;
+    --paper-alt:  #fbf7ee;
+    --white:      #ffffff;
+    --carbon:     #0d0c0b;
+    --ink:        #2a2724;
+    --muted:      #6b655d;
+    --line:       #e6e0d5;
+    --line-strong:#d4ccbb;
+    --rose:       #bb3b55;
+    --teal:       #0b6b6f;
+    --sand:       #c2a06e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 72px 40px 96px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .brand .mark {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--carbon); color: var(--paper);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: "Playfair Display", serif; font-weight: 700; font-size: 14px;
+  }
+  h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700; font-size: 44px; line-height: 1.08;
+    margin: 0 0 20px; color: var(--carbon);
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    font-size: 17px; color: var(--ink);
+    max-width: 640px; margin: 0 0 40px;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 12px 24px;
+    padding: 16px 0 0;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 12px; color: var(--muted);
+    margin-bottom: 56px;
+  }
+  .meta b { color: var(--carbon); font-weight: 600; }
+
+  .doc-list {
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .doc-card {
+    display: block;
+    background: var(--white);
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 32px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 160ms ease, transform 160ms ease;
+    position: relative;
+  }
+  .doc-card:hover {
+    border-color: var(--carbon);
+  }
+  .doc-card[data-accent="teal"]  { border-left: 4px solid var(--teal); }
+  .doc-card[data-accent="rose"]  { border-left: 4px solid var(--rose); }
+  .doc-card .eyebrow {
+    display: inline-block;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .doc-card h2 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700; font-size: 26px;
+    margin: 0 0 10px; color: var(--carbon);
+    letter-spacing: -0.01em;
+  }
+  .doc-card p {
+    margin: 0 0 18px; color: var(--ink); font-size: 15px;
+  }
+  .doc-card .row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .doc-card .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--paper-alt);
+    border: 1px solid var(--line);
+    font-weight: 500;
+  }
+  .doc-card .cta {
+    font-family: "DM Sans", sans-serif;
+    font-weight: 600; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--carbon);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .doc-card .cta::after { content: "→"; transition: transform 160ms ease; }
+  .doc-card:hover .cta::after { transform: translateX(4px); }
+
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+    line-height: 1.6;
+  }
+  footer a { color: var(--carbon); text-decoration: underline; text-decoration-color: var(--line-strong); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="mark">V</span><span>Vela · Documentación</span></div>
+
+  <h1>Documentación funcional del sistema Vela Light</h1>
+
+  <p class="lead">
+    Estos documentos describen, en lenguaje no técnico, cómo funcionará la plataforma
+    <b>Vela Light</b> en su primera etapa (MVP). Están pensados para el equipo legal:
+    permiten identificar en cada paso qué datos se capturan, qué valida el sistema y
+    qué normativa colombiana consideramos aplicable.
+  </p>
+
+  <div class="meta">
+    <div><b>Modelo</b> · preventa con recompensa (no financiero)</div>
+    <div><b>País de operación</b> · Colombia</div>
+    <div><b>Marco base</b> · Ley 1480/2011 · Ley 1581/2012</div>
+    <div><b>Versión</b> · 1.0 · Julio 2026</div>
+  </div>
+
+  <div class="doc-list">
+    <a class="doc-card" data-accent="teal" href="flujo-legal.html">
+      <span class="eyebrow">Documento principal · interactivo</span>
+      <h2>Flujo del sistema para revisión legal</h2>
+      <p>
+        Recorrido completo del sistema (13 pasos) con panel lateral por cada paso: actor,
+        datos capturados, validaciones automáticas, normas aplicables y riesgos identificados
+        que solicitamos validar. Incluye el marco legal general accesible desde el botón
+        superior. Se puede imprimir o exportar a PDF directamente desde el navegador.
+      </p>
+      <div class="row">
+        <div>
+          <span class="tag">Interactivo</span>
+          <span class="tag">13 pasos · 6 fases</span>
+          <span class="tag">Marco legal integrado</span>
+        </div>
+        <span class="cta">Abrir documento</span>
+      </div>
+    </a>
+
+    <a class="doc-card" data-accent="rose" href="flujo-diagrama.html">
+      <span class="eyebrow">Documento complementario · visual</span>
+      <h2>Diagrama de flujo del sistema</h2>
+      <p>
+        Vista visual del recorrido completo en un solo diagrama, con colores diferenciados por rol
+        (patrocinador, emprendedor, administrador, sistema) y bifurcaciones marcadas para las
+        decisiones clave (aprobación, meta alcanzada o no, confirmación o disputa). Pensado para
+        entender el sistema de una sola mirada.
+      </p>
+      <div class="row">
+        <div>
+          <span class="tag">Diagrama Mermaid</span>
+          <span class="tag">Vista única</span>
+          <span class="tag">Exportable a PDF</span>
+        </div>
+        <span class="cta">Abrir diagrama</span>
+      </div>
+    </a>
+  </div>
+
+  <footer>
+    <p>
+      Vela · Documentación generada a partir del código en la rama <code>vela-light</code>
+      del repositorio interno. Los términos, montos y plazos aquí descritos reflejan la
+      implementación actual del MVP y podrán ajustarse según las recomendaciones del equipo
+      legal antes del lanzamiento.
+    </p>
+    <p>
+      Para dudas o comentarios sobre el contenido, contactar al equipo de producto de Vela.
+    </p>
+  </footer>
+</div>
+</body>
+</html>

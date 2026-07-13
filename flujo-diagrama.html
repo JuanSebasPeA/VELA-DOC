@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vela Light — Diagrama de flujo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper:      #f7f2e9;
+    --paper-alt:  #fbf7ee;
+    --white:      #ffffff;
+    --carbon:     #0d0c0b;
+    --ink:        #2a2724;
+    --muted:      #6b655d;
+    --line:       #e6e0d5;
+    --line-strong:#d4ccbb;
+    --rose:       #bb3b55;
+    --teal:       #0b6b6f;
+    --sand:       #c2a06e;
+    --sage:       #3f6b50;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 56px 48px 96px;
+  }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .brand-mark {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .brand-mark .dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--carbon); color: var(--paper);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: "Playfair Display", serif; font-weight: 700; font-size: 13px;
+  }
+  h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700; font-size: 34px; line-height: 1.1;
+    margin: 0 0 8px; color: var(--carbon);
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    color: var(--muted); font-size: 14px;
+  }
+  .version {
+    color: var(--muted); font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    padding: 22px 0 28px;
+    margin-bottom: 0;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--ink);
+    font-weight: 500;
+  }
+  .chip .swatch {
+    width: 14px; height: 14px; border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .diagram-frame {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 48px 32px;
+    overflow-x: auto;
+  }
+  .mermaid {
+    display: flex; justify-content: center;
+    font-family: "DM Sans", sans-serif !important;
+  }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid text, .mermaid .nodeLabel, .mermaid .edgeLabel {
+    font-family: "DM Sans", sans-serif !important;
+    font-weight: 500 !important;
+  }
+  .mermaid .edgeLabel {
+    background: var(--paper) !important;
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
+    color: var(--muted) !important;
+    font-size: 12px !important;
+  }
+
+  footer {
+    margin-top: 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  @media print {
+    body { background: white; }
+    .wrap { padding: 20px; }
+    .diagram-frame { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand-mark"><span class="dot">V</span><span>Vela · Flujo del sistema</span></div>
+      <h1>Cómo funciona Vela Light, paso a paso</h1>
+      <div class="subtitle">Preventa con recompensa · Operación en Colombia · Primera etapa (MVP)</div>
+    </div>
+    <div class="version">Versión 1.0 · Julio 2026</div>
+  </header>
+
+  <div class="legend">
+    <span class="chip"><span class="swatch" style="background:#dceceb;border-color:#0b6b6f"></span>Patrocinador</span>
+    <span class="chip"><span class="swatch" style="background:#f4dde2;border-color:#bb3b55"></span>Emprendedor</span>
+    <span class="chip"><span class="swatch" style="background:#f0e4d1;border-color:#c2a06e"></span>Administrador Vela</span>
+    <span class="chip"><span class="swatch" style="background:#efeae0;border-color:#0d0c0b"></span>Sistema (automático)</span>
+    <span class="chip"><span class="swatch" style="background:#ffffff;border-color:#0d0c0b"></span>Decisión / bifurcación</span>
+    <span class="chip"><span class="swatch" style="background:#e2eee5;border-color:#3f6b50"></span>Resultado favorable</span>
+    <span class="chip"><span class="swatch" style="background:#f7e2d8;border-color:#bb3b55"></span>Reembolso o disputa</span>
+  </div>
+
+  <div class="diagram-frame">
+    <div class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'DM Sans, sans-serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#0d0c0b',
+    'primaryBorderColor': '#d4ccbb',
+    'lineColor': '#8a8578',
+    'edgeLabelBackground': '#f7f2e9'
+  },
+  'flowchart': {
+    'nodeSpacing': 45,
+    'rankSpacing': 55,
+    'curve': 'basis',
+    'padding': 12
+  }
+}}%%
+flowchart TD
+
+    A(["El usuario crea su cuenta<br/><span style='color:#6b655d;font-size:11px'>correo · nombre · país · rol</span>"]):::system
+    A --> B(["Verifica su correo electrónico"]):::system
+    B --> C{"¿Qué rol elige?"}:::decision
+
+    C -->|Patrocinador| D(["Verificación de identidad<br/>Nivel 1<br/><span style='color:#6b655d;font-size:11px'>correo + teléfono</span>"]):::sponsor
+    C -->|Emprendedor| E(["Verificación de identidad<br/>Nivel 2<br/><span style='color:#6b655d;font-size:11px'>documento oficial + selfie</span>"]):::founder
+
+    E --> F(["Crea una campaña de preventa<br/><span style='color:#6b655d;font-size:11px'>meta · plazo · recompensas</span>"]):::founder
+    F --> G{"Revisión del<br/>administrador Vela"}:::decision
+    G -->|Rechaza o solicita ajustes| F
+    G -->|Aprueba| H(["Campaña publicada<br/><span style='color:#6b655d;font-size:11px'>inicia captación · fase D1</span>"]):::system
+
+    D --> I(["Explora campañas disponibles"]):::sponsor
+    H --> I
+    I --> J(["Elige una recompensa,<br/>acepta los términos y paga<br/><span style='color:#6b655d;font-size:11px'>máx. USD 1.000 por aporte</span>"]):::sponsor
+
+    J --> K(["El dinero queda retenido en escrow<br/><span style='color:#6b655d;font-size:11px'>no se libera al emprendedor todavía</span>"]):::system
+    K --> L{"Al cerrar la fase D1,<br/>¿se alcanzó la meta?"}:::decision
+
+    L -->|No| M(["Reembolso automático del 100%<br/><span style='color:#6b655d;font-size:11px'>máximo 10 días hábiles</span>"]):::fail
+    L -->|Sí| N(["Fase D2 — el emprendedor<br/>ejecuta y entrega la recompensa"]):::founder
+
+    N --> O(["Sistema notifica al patrocinador<br/><span style='color:#6b655d;font-size:11px'>inicia fase D3 · ventana de 72 horas</span>"]):::system
+    O --> P{"Acción del patrocinador<br/>dentro de las 72 horas"}:::decision
+
+    P -->|Confirma o guarda silencio| Q(["Liberación de fondos al emprendedor<br/><span style='color:#6b655d;font-size:11px'>menos 8% de comisión Vela</span>"]):::success
+    P -->|Objeta por no entrega<br/>o por defecto| R(["Se abre disputa<br/><span style='color:#6b655d;font-size:11px'>los fondos permanecen congelados</span>"]):::fail
+
+    R --> S{"Arbitraje del<br/>administrador Vela"}:::decision
+    S -->|A favor del patrocinador| M
+    S -->|A favor del emprendedor| Q
+
+    T(["Derechos sobre datos personales<br/><span style='color:#6b655d;font-size:11px'>en cualquier momento el usuario puede<br/>solicitar copia o eliminación de sus datos</span>"]):::habeas
+
+    classDef sponsor  fill:#dceceb,stroke:#0b6b6f,stroke-width:1.5px,color:#0d0c0b,rx:12,ry:12
+    classDef founder  fill:#f4dde2,stroke:#bb3b55,stroke-width:1.5px,color:#0d0c0b,rx:12,ry:12
+    classDef admin    fill:#f0e4d1,stroke:#c2a06e,stroke-width:1.5px,color:#0d0c0b,rx:12,ry:12
+    classDef system   fill:#efeae0,stroke:#0d0c0b,stroke-width:1.2px,color:#0d0c0b,rx:12,ry:12
+    classDef decision fill:#ffffff,stroke:#0d0c0b,stroke-width:1.8px,color:#0d0c0b
+    classDef success  fill:#e2eee5,stroke:#3f6b50,stroke-width:1.8px,color:#0d0c0b,rx:12,ry:12
+    classDef fail     fill:#f7e2d8,stroke:#bb3b55,stroke-width:1.8px,color:#0d0c0b,rx:12,ry:12
+    classDef habeas   fill:#fbf7ee,stroke:#6b655d,stroke-width:1.2px,color:#0d0c0b,stroke-dasharray: 6 4,rx:12,ry:12
+    </div>
+  </div>
+
+  <footer>
+    <div>Vela · Documento visual — puede compartirse tal cual o exportarse a PDF desde el navegador.</div>
+    <div>Cmd/Ctrl + P → Guardar como PDF</div>
+  </footer>
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: 'loose',
+    theme: 'base'
+  });
+</script>
+</body>
+</html>
